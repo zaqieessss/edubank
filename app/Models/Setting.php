@@ -40,13 +40,12 @@ class Setting extends Model
     /**
      * Helper to set setting value by key.
      */
-    public static function set(string $key, mixed $value): void
+    public static function set(string $key, mixed $value, array $attributes = []): void
     {
-        $setting = static::where('key', $key)->first();
-
-        if ($setting) {
-            $formattedValue = is_array($value) ? json_encode($value) : (string) $value;
-            $setting->update(['value' => $formattedValue]);
-        }
+        $formattedValue = is_array($value) ? json_encode($value) : (string) $value;
+        static::updateOrCreate(
+            ['key' => $key],
+            array_merge(['value' => $formattedValue], $attributes)
+        );
     }
 }

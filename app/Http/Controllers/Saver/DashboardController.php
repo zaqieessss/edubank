@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Saver;
 use App\Http\Controllers\Controller;
 use App\Mail\PasswordResetOtpMail;
 use App\Mail\PinResetOtpMail;
+use App\Models\BroadcastNotification;
 use App\Models\PinAuthorizationRequest;
 use App\Models\Saver;
+use App\Models\Setting;
 use App\Services\QrCodeService;
 use Exception;
 use Illuminate\Http\JsonResponse;
@@ -61,6 +63,11 @@ class DashboardController extends Controller
 
         $totalTransactionsCount = $saver->transactions()->count();
 
+        // Bank Operational Status & Broadcast Notifications
+        $bankStatus = Setting::get('bank_status', 'open');
+        $bankStatusNote = Setting::get('bank_status_note', 'Loket kasir siap melayani transaksi setoran dan penarikan tabungan.');
+        $broadcastNotifications = BroadcastNotification::with('sender')->orderBy('id', 'desc')->take(20)->get();
+
         return view('saver.dashboard', compact(
             'saver',
             'balance',
@@ -70,7 +77,10 @@ class DashboardController extends Controller
             'maxWithdrawable',
             'monthlyDeposits',
             'monthlyWithdrawals',
-            'totalTransactionsCount'
+            'totalTransactionsCount',
+            'bankStatus',
+            'bankStatusNote',
+            'broadcastNotifications'
         ));
     }
 

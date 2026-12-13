@@ -26,7 +26,7 @@ class Account extends Model
     protected function casts(): array
     {
         return [
-            'balance'     => 'integer',
+            'balance'     => 'decimal:2',
             'opened_date' => 'date',
             'closed_date' => 'date',
         ];

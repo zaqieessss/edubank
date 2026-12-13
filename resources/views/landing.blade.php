@@ -80,14 +80,24 @@
 
                 <!-- Tombol Aksi Header (Ringkas & Sempurna di HP, Tidak Keluar Layar) -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <!-- Manual Book PDF Button -->
+                    <a href="{{ asset('manual-book-edubank.pdf') }}" download="Manual_Book_Edubank_SMKN1Bantul.pdf" 
+                       class="inline-flex items-center gap-1 px-2 py-1.5 sm:px-3 sm:py-2 rounded-lg sm:rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] sm:text-xs font-bold transition-all hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap"
+                       title="Download Buku Panduan & SOP Resmi (PDF)">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                        <span><span class="inline sm:hidden">SOP</span><span class="hidden sm:inline">Manual Book (PDF)</span></span>
+                    </a>
+
                     <!-- Download APK Button -->
-                    <a href="{{ asset('edubank-v1.2.0.apk') }}" download="edubank-v1.2.0.apk" 
+                    <a href="{{ asset('edubank-v1.3.2.apk') }}" download="edubank-v1.3.2.apk" 
                        class="inline-flex items-center gap-1 px-2 py-1.5 sm:px-3.5 sm:py-2 rounded-lg sm:rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-[11px] sm:text-xs font-bold transition-all hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap"
-                       title="Download APK Android v1.2.0">
+                       title="Download APK Android v1.3.2">
                         <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                         </svg>
-                        <span><span class="inline sm:hidden">APK</span><span class="hidden sm:inline">Unduh APK (v1.2.0)</span></span>
+                        <span><span class="inline sm:hidden">APK</span><span class="hidden sm:inline">Unduh APK (v1.3.2)</span></span>
                     </a>
 
                     <!-- Masuk Petugas Button -->
@@ -145,12 +155,22 @@
                             </a>
 
                             <!-- Button 2: Download APK Android -->
-                            <a href="{{ asset('edubank-v1.2.0.apk') }}" download="edubank-v1.2.0.apk" 
+                            <a href="{{ asset('edubank-v1.3.2.apk') }}" download="edubank-v1.3.2.apk" 
                                class="inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3 rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-bold text-xs sm:text-sm backdrop-blur-md transition-all hover:scale-[1.01] active:scale-[0.99]">
                                 <svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-1.0001s.4482-.9993.9993-.9993c.551 0 .9993.4478.9993.9993s-.4483 1.0001-.9993 1.0001m-11.046 0c-.5511 0-.9993-.4486-.9993-1.0001s.4482-.9993.9993-.9993c.5511 0 .9993.4478.9993.9993s-.4482 1.0001-.9993 1.0001m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1523-.5676.416.416 0 00-.5677.1523l-2.0223 3.503C15.5902 8.4116 13.8533 8.125 12 8.125s-3.5902.2866-5.1364.825L4.8413 5.447a.4163.4163 0 00-.5677-.1523.4158.4158 0 00-.1523.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.7778h24c-.3432-4.1189-2.6889-7.5911-6.1185-9.4564"/>
                                 </svg>
-                                <span>Download APK Android (v1.2.0)</span>
+                                <span>Download APK Android (v1.3.2)</span>
+                            </a>
+
+                            <!-- Button 3: Download Manual Book PDF -->
+                            <a href="{{ asset('manual-book-edubank.pdf') }}" download="Manual_Book_Edubank_SMKN1Bantul.pdf" 
+                               class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl sm:rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 font-bold text-xs sm:text-sm backdrop-blur-md transition-all hover:scale-[1.01] active:scale-[0.99]"
+                               title="Unduh Buku Panduan & SOP Edubank (PDF)">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                <span>Manual Book (PDF)</span>
                             </a>
                         </div>
 
@@ -177,7 +197,7 @@
                                 <div class="flex justify-between items-end pt-2 border-t border-white/15 text-xs">
                                     <div>
                                         <p class="text-[9px] text-blue-200 uppercase">Nama Siswa</p>
-                                        <p class="font-bold text-xs sm:text-sm truncate max-w-[170px] sm:max-w-none">Ahmad Fauzan Syahputra</p>
+                                        <p class="font-bold text-xs sm:text-sm truncate max-w-[170px] sm:max-w-none">Zaqi Alfiansyah</p>
                                     </div>
                                     <div class="text-right">
                                         <p class="text-[9px] text-blue-200 uppercase">Jurusan</p>
@@ -317,13 +337,19 @@
                                 </div>
                                 <span><strong>Kartu Virtual Siswa</strong>: Kartu digital identitas nasabah lengkap dengan info jurusan dan NIS.</span>
                             </li>
+                            <li class="flex items-start gap-2.5">
+                                <div class="w-4 h-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                </div>
+                                <span><strong>Pengajuan Penarikan H-1</strong>: Permohonan penarikan dana terencana di atas Rp 1 Juta langsung ke Pembina &amp; Teller.</span>
+                            </li>
                         </ul>
                     </div>
 
                     <div class="pt-5 mt-5 border-t border-slate-100">
-                        <a href="{{ asset('edubank-v1.2.0.apk') }}" download="edubank-v1.2.0.apk" 
+                        <a href="{{ asset('edubank-v1.3.2.apk') }}" download="edubank-v1.3.2.apk" 
                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors">
-                            <span>Unduh File APK Android (v1.2.0) &rarr;</span>
+                            <span>Unduh File APK Android (v1.3.2) &rarr;</span>
                         </a>
                     </div>
                 </div>
@@ -458,11 +484,11 @@
                         </div>
                         <h4 class="text-sm sm:text-base font-bold text-slate-900 mb-1.5">Unduh Berkas APK</h4>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            Klik tombol <strong>"Download APK Android"</strong> di website ini. Berkas <code class="text-blue-600 bg-blue-50 px-1 py-0.5 rounded font-mono text-[11px]">edubank-v1.2.0.apk</code> (ukuran ±49.1 MB, Versi 1.2.0 Rilis Terbaru) akan langsung diunduh ke ponsel Anda.
+                            Klik tombol <strong>"Download APK Android"</strong> di website ini. Berkas <code class="text-blue-600 bg-blue-50 px-1 py-0.5 rounded font-mono text-[11px]">edubank-v1.3.2.apk</code> (ukuran ±49.3 MB, Versi 1.3.2 Rilis Terbaru) akan langsung diunduh ke ponsel Anda.
                         </p>
                     </div>
                     <div class="pt-3 mt-3 border-t border-slate-200/60 text-[11px] text-slate-400 font-medium">
-                        Ukuran: ~49.1 MB (v1.2.0)
+                        Ukuran: ~49.3 MB (v1.3.2)
                     </div>
                 </div>
 
@@ -526,12 +552,12 @@
                 </div>
 
                 <div class="w-full sm:w-auto shrink-0 flex justify-center">
-                    <a href="{{ asset('edubank-v1.2.0.apk') }}" download="edubank-v1.2.0.apk" 
+                    <a href="{{ asset('edubank-v1.3.2.apk') }}" download="edubank-v1.3.2.apk" 
                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl sm:rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm shadow-md transition-all hover:scale-[1.01] active:scale-[0.99]">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-1.0001s.4482-.9993.9993-.9993c.551 0 .9993.4478.9993.9993s-.4483 1.0001-.9993 1.0001m-11.046 0c-.5511 0-.9993-.4486-.9993-1.0001s.4482-.9993.9993-.9993c.5511 0 .9993.4478.9993.9993s-.4482 1.0001-.9993 1.0001m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1523-.5676.416.416 0 00-.5677.1523l-2.0223 3.503C15.5902 8.4116 13.8533 8.125 12 8.125s-3.5902.2866-5.1364.825L4.8413 5.447a.4163.4163 0 00-.5677-.1523.4158.4158 0 00-.1523.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.7778h24c-.3432-4.1189-2.6889-7.5911-6.1185-9.4564"/>
                         </svg>
-                        <span>Download APK Android (v1.2.0)</span>
+                        <span>Download APK Android (v1.3.2)</span>
                     </a>
                 </div>
             </div>
@@ -556,7 +582,8 @@
 
                 <div class="flex flex-wrap justify-center items-center gap-4 sm:gap-6 text-xs text-slate-500 font-medium">
                     <a href="{{ route('login') }}" class="hover:text-blue-600 transition-colors">Portal Login Petugas</a>
-                    <a href="{{ asset('edubank-v1.2.0.apk') }}" download="edubank-v1.2.0.apk" class="hover:text-blue-600 transition-colors">Unduh APK (v1.2.0)</a>
+                    <a href="{{ asset('edubank-v1.3.2.apk') }}" download="edubank-v1.3.2.apk" class="hover:text-blue-600 transition-colors">Unduh APK (v1.3.2)</a>
+                    <a href="{{ asset('manual-book-edubank.pdf') }}" download="Manual_Book_Edubank_SMKN1Bantul.pdf" class="hover:text-amber-500 transition-colors">Buku Panduan PDF</a>
                     <a href="#tentang" class="hover:text-blue-600 transition-colors">Tentang Sistem</a>
                 </div>
 

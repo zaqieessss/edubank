@@ -22,7 +22,7 @@ class AccountingJournal extends Model
     protected function casts(): array
     {
         return [
-            'amount' => 'integer',
+            'amount' => 'decimal:2',
             'entry_date' => 'datetime',
         ];
     }

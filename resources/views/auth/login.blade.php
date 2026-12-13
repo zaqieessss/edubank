@@ -343,7 +343,7 @@
                         <!-- Password Field -->
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label for="password" class="block text-xs font-semibold text-slate-700">Kata Sandi</label>
+                                <label for="password" class="block text-xs font-semibold text-slate-700">Kata Sandi (Min. 12 Karakter)</label>
                                 <a href="{{ route('password.request') }}" class="text-[11px] font-medium text-blue-600 hover:text-blue-700 hover:underline">Lupa password?</a>
                             </div>
                             <div class="relative">
@@ -355,7 +355,7 @@
                                        name="password" 
                                        required
                                        class="w-full bg-slate-50/80 border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 sm:py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-500/15 transition-all"
-                                       placeholder="••••••••">
+                                       placeholder="Minimal 12 karakter kombinasi angka & simbol">
                                 <button type="button" 
                                         onclick="togglePasswordVisibility()" 
                                         class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer focus:outline-none"

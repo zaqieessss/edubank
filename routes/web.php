@@ -14,6 +14,7 @@ use App\Http\Controllers\Teller\DashboardController as TellerDashboardController
 use App\Http\Controllers\Teller\SaverController as TellerSaverController;
 use App\Http\Controllers\Teller\TransactionController as TellerTransactionController;
 use App\Http\Controllers\Teller\WithdrawalRequestController as TellerWithdrawalRequestController;
+use App\Http\Controllers\Teller\BankStatusController as TellerBankStatusController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -90,6 +91,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/withdrawal-requests', [AdminWithdrawalRequestController::class, 'index'])->name('withdrawal-requests.index');
     Route::post('/withdrawal-requests/{withdrawalRequest}/approve', [AdminWithdrawalRequestController::class, 'approve'])->name('withdrawal-requests.approve');
     Route::post('/withdrawal-requests/{withdrawalRequest}/reject', [AdminWithdrawalRequestController::class, 'reject'])->name('withdrawal-requests.reject');
+
+    // Broadcast Notifications to All Savers (Kirim Notifikasi ke Semua Nasabah)
+    Route::resource('/broadcast-notifications', \App\Http\Controllers\Admin\BroadcastNotificationController::class)->names('broadcast-notifications')->except(['show', 'edit', 'update']);
 });
 
 /*
@@ -127,11 +131,16 @@ Route::middleware(['auth', 'role:teller'])->prefix('teller')->name('teller.')->g
     // Cash Closing & Daily Reconciliation
     Route::get('/daily-closings', [TellerClosingController::class, 'index'])->name('daily-closings.index');
     Route::get('/daily-closings/create', [TellerClosingController::class, 'create'])->name('daily-closings.create');
+    Route::get('/daily-closings/{dailyClosing}/print', [TellerClosingController::class, 'print'])->name('daily-closings.print');
     Route::post('/daily-closings', [TellerClosingController::class, 'store'])->name('daily-closings.store');
     Route::post('/daily-closings/opening-balance', [TellerClosingController::class, 'setOpeningBalance'])->name('daily-closings.opening-balance');
 
     // Advance Withdrawal Requests H-1 (Monitoring Penarikan Terencana Hari Ini)
     Route::get('/withdrawal-requests', [TellerWithdrawalRequestController::class, 'index'])->name('withdrawal-requests.index');
+
+    // Bank Operational Status (Status Layanan Bank Buka/Tutup)
+    Route::get('/bank-status', [TellerBankStatusController::class, 'index'])->name('bank-status.index');
+    Route::post('/bank-status', [TellerBankStatusController::class, 'update'])->name('bank-status.update');
 });
 
 /*

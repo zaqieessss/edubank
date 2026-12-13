@@ -190,7 +190,14 @@ class ProfileController extends Controller
     {
         $request->validate([
             'otp'      => 'required|digits:6',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => [
+                'required', 
+                'string', 
+                \Illuminate\Validation\Rules\Password::min(12)->letters()->mixedCase()->numbers()->symbols(), 
+                'confirmed'
+            ],
+        ], [
+            'password.min' => 'Password minimal 12 karakter dan wajib kombinasi huruf besar, huruf kecil, angka, serta simbol.',
         ]);
 
         $user = $request->user();
@@ -239,7 +246,14 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => 'required|string',
-            'password'         => 'required|string|min:6|confirmed',
+            'password'         => [
+                'required', 
+                'string', 
+                \Illuminate\Validation\Rules\Password::min(12)->letters()->mixedCase()->numbers()->symbols(), 
+                'confirmed'
+            ],
+        ], [
+            'password.min' => 'Password minimal 12 karakter dan wajib kombinasi huruf besar, huruf kecil, angka, serta simbol.',
         ]);
 
         $user = $request->user();

@@ -290,7 +290,7 @@
                         <!-- New Password Field -->
                         <div>
                             <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                Kata Sandi Baru (Minimal 6 Karakter)
+                                Kata Sandi Baru (Minimal 12 Karakter, Huruf Besar, Kecil, Angka & Simbol)
                             </label>
                             <div class="relative">
                                 <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -301,7 +301,7 @@
                                        name="password" 
                                        required 
                                        autofocus
-                                       placeholder="••••••••"
+                                       placeholder="Min. 12 karakter (A-Z, a-z, 0-9, simbol)"
                                        class="w-full bg-slate-50/80 border border-slate-200 rounded-xl pl-10 pr-10 py-2.5 sm:py-3 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-3 focus:ring-blue-500/15 transition-all">
                                 <button type="button" 
                                         onclick="toggleVisibility('password', 'eyeOpen1', 'eyeClosed1')" 
@@ -310,6 +310,7 @@
                                     <svg id="eyeClosed1" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
                                 </button>
                             </div>
+                            <p class="text-[10px] text-slate-500 mt-1">Wajib kombinasi huruf besar, huruf kecil, angka, dan karakter khusus/simbol.</p>
                             @error('password')
                                 <p class="text-[11px] text-rose-600 font-semibold mt-1">{{ $message }}</p>
                             @enderror

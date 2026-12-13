@@ -27,9 +27,9 @@ class Transaction extends Model
     protected function casts(): array
     {
         return [
-            'amount' => 'integer',
-            'balance_before' => 'integer',
-            'balance_after' => 'integer',
+            'amount' => 'decimal:2',
+            'balance_before' => 'decimal:2',
+            'balance_after' => 'decimal:2',
             'transaction_date' => 'datetime',
         ];
     }

@@ -262,7 +262,7 @@
                     <!-- Form Heading -->
                     <div class="mb-6">
                         <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Lupa Kata Sandi?</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan email akun Anda. Kami akan mengirimkan 6 digit kode OTP verifikasi.</p>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Masukkan email akun Anda. Kami akan mengirimkan 6 digit kode OTP untuk membuat kata sandi baru (minimal 12 karakter, kombinasi huruf besar, kecil, angka, dan simbol).</p>
                     </div>
 
                     <!-- Session Flash Messages -->

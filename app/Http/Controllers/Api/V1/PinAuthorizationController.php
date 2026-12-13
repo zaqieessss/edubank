@@ -8,14 +8,29 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * ============================================================================
+ * API CONTROLLER OTORISASI PIN REAL-TIME MOBILE - EDUBANK (V1)
+ * ============================================================================
+ * Endpoint API yang diakses oleh aplikasi Android Flutter siswa:
+ * 1. checkPending() : Mendeteksi apakah ada transaksi penarikan di loket yang menunggu PIN.
+ * 2. verify()       : Siswa memasukkan 6 digit PIN di HP, server memverifikasi hash dan memberi status 'approved'.
+ * 3. reject()       : Siswa menolak transaksi dari layar HP, status menjadi 'rejected'.
+ */
 class PinAuthorizationController extends Controller
 {
     /**
-     * Check if there is an active pending PIN authorization request for this saver.
+     * ========================================================================
+     * METHOD: CHECK PENDING (DETEKSI PERMINTAAN PIN YANG MENUNGGU)
+     * ========================================================================
+     * Dipanggil secara periodik oleh timer background aplikasi Flutter.
+     * Jika teller di loket baru saja menekan tombol "Minta PIN", method ini
+     * mengembalikan data rincian penarikan sehingga modal PIN muncul di HP siswa.
      */
     public function checkPending(Request $request)
     {
-        $user = Auth::user();
+        // Ambil data user siswa yang sedang login via Bearer Token Sanctum
+        $user  = Auth::user();
         $saver = $user->saver;
 
         if (!$saver) {
@@ -25,13 +40,14 @@ class PinAuthorizationController extends Controller
             ], 404);
         }
 
-        // Clean up any stale expired or older pending requests
+        // [1] PEMBERSIHAN OTOMATIS (CLEANUP):
+        // Tandai permohonan yang sudah melewati 90 detik sebagai 'expired'
         PinAuthorizationRequest::where('saver_id', $saver->id)
             ->where('status', 'pending')
             ->where('expires_at', '<=', now())
             ->update(['status' => 'expired']);
 
-        // Ambil HANYA permintaan pending paling terbaru yang belum kedaluwarsa
+        // [2] AMBIL PERMINTAAN TERBARU YANG MASIH AKTIF (BELUM EXPIRED):
         $pending = PinAuthorizationRequest::with('teller')
             ->where('saver_id', $saver->id)
             ->where('status', 'pending')
@@ -39,14 +55,15 @@ class PinAuthorizationController extends Controller
             ->orderBy('id', 'desc')
             ->first();
 
+        // Jika ada permohonan aktif, batalkan permohonan yang lebih tua
         if ($pending) {
-            // Batalkan semua pending lain yang lebih lama dari permintaan terbaru ini
             PinAuthorizationRequest::where('saver_id', $saver->id)
                 ->where('status', 'pending')
                 ->where('id', '<', $pending->id)
                 ->update(['status' => 'expired']);
         }
 
+        // Jika tidak ada permintaan penarikan yang menunggu
         if (!$pending) {
             return response()->json([
                 'success'     => true,
@@ -55,6 +72,7 @@ class PinAuthorizationController extends Controller
             ]);
         }
 
+        // Jika ada permintaan penarikan: kirimkan data ke HP siswa
         return response()->json([
             'success'     => true,
             'has_pending' => true,
@@ -71,10 +89,17 @@ class PinAuthorizationController extends Controller
     }
 
     /**
-     * Customer authorizes the withdrawal by entering their 6-digit PIN on mobile.
+     * ========================================================================
+     * METHOD: VERIFY (VERIFIKASI PIN NASABAH DARI HP)
+     * ========================================================================
+     * Dipanggil saat siswa mengetik 6 digit PIN di modal dialog aplikasi Android:
+     * - Memvalidasi format 6 digit angka
+     * - Mencocokkan input dengan hash Bcrypt di database menggunakan Hash::check()
+     * - Jika valid, ubah status permintaan menjadi 'approved'
      */
     public function verify(Request $request, $id)
     {
+        // Validasi PIN wajib ada dan tepat 6 digit angka
         $request->validate([
             'pin' => ['required', 'digits:6'],
         ], [
@@ -82,7 +107,7 @@ class PinAuthorizationController extends Controller
             'pin.digits'   => 'PIN harus berupa 6 digit angka.',
         ]);
 
-        $user = Auth::user();
+        $user  = Auth::user();
         $saver = $user->saver;
 
         if (!$saver) {
@@ -92,6 +117,7 @@ class PinAuthorizationController extends Controller
             ], 404);
         }
 
+        // Cari permohonan otorisasi berdasarkan ID dan kepemilikan nasabah
         $authRequest = PinAuthorizationRequest::where('id', $id)
             ->where('saver_id', $saver->id)
             ->first();
@@ -103,6 +129,7 @@ class PinAuthorizationController extends Controller
             ], 404);
         }
 
+        // Cek apakah permohonan sudah kadaluarsa (lebih dari 90 detik)
         if ($authRequest->status !== 'pending' || $authRequest->isExpired()) {
             if ($authRequest->status === 'pending') {
                 $authRequest->update(['status' => 'expired']);
@@ -113,7 +140,7 @@ class PinAuthorizationController extends Controller
             ], 422);
         }
 
-        // Verify PIN against saver's security_pin
+        // [VERIFIKASI HASH PIN]: Mencocokkan PIN siswa dengan Bcrypt Hash di database
         if (!Hash::check($request->pin, $saver->security_pin)) {
             return response()->json([
                 'success' => false,
@@ -121,7 +148,8 @@ class PinAuthorizationController extends Controller
             ], 422);
         }
 
-        // Approve
+        // [PERSETUJUAN / APPROVE]: Ubah status menjadi 'approved'
+        // Layar teller yang sedang polling akan langsung mendeteksi status ini
         $authRequest->update([
             'status'          => 'approved',
             'pin_verified_at' => now(),
@@ -134,11 +162,15 @@ class PinAuthorizationController extends Controller
     }
 
     /**
-     * Customer rejects the withdrawal request from mobile.
+     * ========================================================================
+     * METHOD: REJECT (PENOLAKAN PENARIKAN OLEH NASABAH DARI HP)
+     * ========================================================================
+     * Jika siswa merasa tidak sedang berada di depan loket atau tidak ingin menarik uang,
+     * siswa menekan tombol "Tolak Transaksi" di aplikasi HP.
      */
     public function reject(Request $request, $id)
     {
-        $user = Auth::user();
+        $user  = Auth::user();
         $saver = $user->saver;
 
         if (!$saver) {
@@ -149,13 +181,18 @@ class PinAuthorizationController extends Controller
             ->where('saver_id', $saver->id)
             ->first();
 
-        if ($authRequest && $authRequest->status === 'pending') {
-            $authRequest->update(['status' => 'rejected']);
+        if (!$authRequest) {
+            return response()->json(['success' => false, 'message' => 'Permintaan tidak ditemukan.'], 404);
         }
+
+        // Ubah status menjadi 'rejected', loket teller akan membatalkan penarikan
+        $authRequest->update([
+            'status' => 'rejected',
+        ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Permintaan penarikan telah ditolak.',
+            'message' => 'Permintaan otorisasi penarikan telah ditolak.',
         ]);
     }
 }

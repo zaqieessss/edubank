@@ -267,9 +267,14 @@ class AuthController extends Controller
         $request->validate([
             'token'    => ['required', 'string'],
             'email'    => ['required', 'email', 'exists:users,email'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'password' => [
+                'required', 
+                'string', 
+                \Illuminate\Validation\Rules\Password::min(12)->letters()->mixedCase()->numbers()->symbols(), 
+                'confirmed'
+            ],
         ], [
-            'password.min'       => 'Kata sandi minimal 6 karakter.',
+            'password.min'       => 'Kata sandi minimal 12 karakter dan wajib kombinasi huruf besar, huruf kecil, angka, serta karakter khusus/simbol.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 

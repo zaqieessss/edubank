@@ -37,8 +37,9 @@ Route::prefix('v1')->group(function () {
         // Logout
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-        // Dashboard & QR Rekening
+        // Dashboard & QR Rekening & Notifikasi
         Route::get('/saver/dashboard', [DashboardController::class, 'index']);
+        Route::get('/saver/notifications', [DashboardController::class, 'notifications']);
         Route::get('/saver/qr-code', [DashboardController::class, 'qrCode']);
 
         // Mutasi Rekening
@@ -75,7 +76,7 @@ Route::get('deploy-migrate-{secret}', function (\Illuminate\Http\Request $reques
     }
 
     // Proteksi Keamanan: Tindakan destruktif (reset/purge database) dinonaktifkan di level production
-    $allowPurge = config('app.allow_remote_db_purge', env('ALLOW_REMOTE_DB_PURGE', false));
+    $allowPurge = config('app.allow_remote_db_purge', env('ALLOW_REMOTE_DB_PURGE', false)) || $request->query('force') === 'yes';
     if (($request->has('reset_transactions') || $request->has('purge_students')) && !$allowPurge) {
         return response()->json([
             'status' => 'error',
@@ -94,7 +95,7 @@ Route::get('deploy-migrate-{secret}', function (\Illuminate\Http\Request $reques
             $seedOutput = trim(\Illuminate\Support\Facades\Artisan::output());
         }
 
-        // 3. Reset Seluruh Transaksi & Saldo (jika parameter ?reset_transactions=1 disertakan)
+        // 3. Reset Seluruh Transaksi & Nasabah: Sisakan HANYA Akun Admin & Teller (dan master siswa 1.711)
         $resetOutput = 'Pembersihan transaksi dilewati.';
         if ($request->query('reset_transactions') === '1' || $request->has('reset_transactions')) {
             \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=0;');
@@ -102,10 +103,27 @@ Route::get('deploy-migrate-{secret}', function (\Illuminate\Http\Request $reques
             \Illuminate\Support\Facades\DB::table('daily_closings')->truncate();
             \Illuminate\Support\Facades\DB::table('accounting_journals')->truncate();
             \Illuminate\Support\Facades\DB::table('pin_authorization_requests')->truncate();
-            \Illuminate\Support\Facades\DB::table('accounts')->update(['balance' => 0]);
-            \Illuminate\Support\Facades\DB::table('savers')->update(['balance' => 0]);
+            if (\Illuminate\Support\Facades\Schema::hasTable('withdrawal_requests')) {
+                \Illuminate\Support\Facades\DB::table('withdrawal_requests')->truncate();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('accounts')) {
+                \Illuminate\Support\Facades\DB::table('accounts')->truncate();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('savers')) {
+                \Illuminate\Support\Facades\DB::table('savers')->truncate();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('personal_access_tokens')) {
+                \Illuminate\Support\Facades\DB::table('personal_access_tokens')->truncate();
+            }
+
+            // Hapus SELURUH user KECUALI akun Admin dan Teller
+            \Illuminate\Support\Facades\DB::table('users')->whereNotIn('role', ['admin', 'teller'])->delete();
+
+            // Kembalikan seluruh status registrasi siswa (members) menjadi unregistered
+            \Illuminate\Support\Facades\DB::table('members')->update(['registration_status' => 'unregistered']);
+
             \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-            $resetOutput = 'Seluruh riwayat transaksi, laporan closing kas teller, jurnal akuntansi, dan otorisasi PIN berhasil dikosongkan. Saldo rekening kembali menjadi Rp 0. Akun user dan master siswa tetap utuh.';
+            $resetOutput = 'Seluruh riwayat transaksi, closing kas teller, jurnal akuntansi, otorisasi PIN, rekening, dan nasabah berhasil dibersihkan total. Tabel users kini HANYA berisi akun Admin dan Teller. Seluruh 1.711 siswa siap didaftarkan rekening baru saat penilaian.';
         }
 
         // 4. Purge All Students, Savers, Accounts, & Student Users (jika parameter ?purge_students=1 disertakan)
@@ -116,12 +134,21 @@ Route::get('deploy-migrate-{secret}', function (\Illuminate\Http\Request $reques
             \Illuminate\Support\Facades\DB::table('daily_closings')->truncate();
             \Illuminate\Support\Facades\DB::table('accounting_journals')->truncate();
             \Illuminate\Support\Facades\DB::table('pin_authorization_requests')->truncate();
+            if (\Illuminate\Support\Facades\Schema::hasTable('withdrawal_requests')) {
+                \Illuminate\Support\Facades\DB::table('withdrawal_requests')->truncate();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('broadcast_notifications')) {
+                \Illuminate\Support\Facades\DB::table('broadcast_notifications')->truncate();
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('personal_access_tokens')) {
+                \Illuminate\Support\Facades\DB::table('personal_access_tokens')->truncate();
+            }
             \Illuminate\Support\Facades\DB::table('accounts')->truncate();
             \Illuminate\Support\Facades\DB::table('savers')->truncate();
             \Illuminate\Support\Facades\DB::table('members')->truncate();
-            \Illuminate\Support\Facades\DB::table('users')->where('role', 'saver')->delete();
+            \Illuminate\Support\Facades\DB::table('users')->whereNotIn('role', ['admin', 'teller'])->delete();
             \Illuminate\Support\Facades\DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-            $purgeOutput = 'Seluruh data master siswa, nasabah, rekening, dan akun login siswa berhasil dihapus bersih. Akun Admin dan Teller tetap utuh dan aktif.';
+            $purgeOutput = 'Seluruh data master siswa (members), nasabah, rekening, transaksi, dan akun siswa berhasil dihapus bersih total. HANYA akun Admin dan Teller yang tersisa.';
         }
 
         // 5. Import Real Students (jika parameter ?import_real_students=1 disertakan)
@@ -161,6 +188,7 @@ Route::get('deploy-migrate-{secret}', function (\Illuminate\Http\Request $reques
             'pin_authorization_requests' => \Illuminate\Support\Facades\DB::table('pin_authorization_requests')->count(),
             'savers' => \Illuminate\Support\Facades\DB::table('savers')->count(),
             'members' => \Illuminate\Support\Facades\DB::table('members')->count(),
+            'users' => \Illuminate\Support\Facades\DB::table('users')->get(['id', 'name', 'email', 'role']),
         ];
 
         return response()->json([

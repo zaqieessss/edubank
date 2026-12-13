@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\BroadcastNotification;
 use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,11 @@ class DashboardController extends Controller
         $minHolding = (int) Setting::where('key', 'min_holding_balance')->value('value') ?: 10000;
         $currentBalance = (int) ($saver->account->balance ?? $saver->balance ?? 0);
         $availableBalance = max(0, $currentBalance - $minHolding);
+
+        // Status Layanan Bank Operasional & Catatan
+        $bankStatus = Setting::get('bank_status', 'open');
+        $bankStatusNote = Setting::get('bank_status_note', 'Loket kasir siap melayani transaksi setoran dan penarikan tabungan.');
+        $unreadNotificationsCount = BroadcastNotification::count();
 
         // Hitung total setoran & penarikan bulan ini (1 s/d akhir bulan)
         $startOfMonth = now()->startOfMonth();
@@ -80,6 +86,9 @@ class DashboardController extends Controller
         return response()->json([
             'success' => true,
             'data' => [
+                'bank_status'               => $bankStatus,
+                'bank_status_note'          => $bankStatusNote,
+                'unread_notifications_count' => $unreadNotificationsCount,
                 'student' => [
                     'name'              => $saver->full_name,
                     'student_id_number' => $saver->student_id_number,
@@ -94,6 +103,8 @@ class DashboardController extends Controller
                     'min_holding'       => $minHolding,
                     'available_balance' => $availableBalance,
                     'account_type'      => 'Tabungan Siswa Edubank',
+                    'bank_status'       => $bankStatus,
+                    'bank_status_note'  => $bankStatusNote,
                 ],
                 'monthly_stats' => [
                     'total_in'  => $monthlyIn,
@@ -105,6 +116,33 @@ class DashboardController extends Controller
                 ],
                 'recent_transactions' => $recentTransactions,
             ],
+        ]);
+    }
+
+    /**
+     * Daftar broadcast notifikasi dari Admin untuk nasabah.
+     */
+    public function notifications(Request $request): JsonResponse
+    {
+        $notifications = BroadcastNotification::with('sender:id,name')
+            ->orderBy('id', 'desc')
+            ->take(50)
+            ->get()
+            ->map(function ($notif) {
+                return [
+                    'id'             => $notif->id,
+                    'title'          => $notif->title,
+                    'message'        => $notif->message,
+                    'type'           => $notif->type,
+                    'sender_name'    => $notif->sender->name ?? 'Admin Edubank',
+                    'created_at'     => $notif->created_at ? $notif->created_at->format('Y-m-d H:i:s') : null,
+                    'formatted_date' => $notif->created_at ? $notif->created_at->translatedFormat('d M Y, H:i') : null,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data'    => $notifications,
         ]);
     }
 

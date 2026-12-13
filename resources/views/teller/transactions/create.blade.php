@@ -4,10 +4,10 @@
 @section('page_title', 'Loket Transaksi Nasabah')
 
 @section('content')
-<div class="min-h-full flex-1 flex flex-col justify-between gap-4 pb-2">
+<div class="min-h-full flex-1 flex flex-col gap-3.5 pb-1">
 
     <!-- Top Navigation Card (Konsisten & Rapi Terbungkus Card) -->
-    <div class="bg-white rounded-[24px] p-5 border border-slate-200/70 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)] shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div class="bg-white rounded-[22px] px-5 py-3.5 border border-slate-200/70 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)] shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <a href="{{ route('teller.transactions.scanner') }}" 
                class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors shrink-0"
@@ -35,14 +35,14 @@
         </div>
     </div>
 
-    <!-- Bento Grid: 2 Columns (Student Profile vs Service Desk Tabs) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- Bento Grid: 2 Columns (Student Profile vs Service Desk Tabs) Memenuhi Tinggi Halaman Sejajar Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 items-stretch">
         
         <!-- Left: Student Savings Profile & Balance Specs -->
         <div class="lg:col-span-5 flex flex-col gap-4">
             
             <!-- Student Header Profile Card -->
-            <div class="bg-white rounded-[26px] p-5 md:p-6 border border-slate-200/80 shadow-[0_4px_25px_-5px_rgba(15,23,42,0.03)] space-y-4">
+            <div class="bg-white rounded-[26px] p-5 md:p-6 border border-slate-200/80 shadow-[0_4px_25px_-5px_rgba(15,23,42,0.03)] space-y-4 shrink-0">
                 <div class="flex items-start justify-between">
                     <div>
                         <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 mb-1">
@@ -81,8 +81,8 @@
                 </div>
             </div>
 
-            <!-- Recent 5 Transactions Mini Ledger -->
-            <div class="bg-white rounded-[26px] p-5 border border-slate-200/80 shadow-[0_4px_25px_-5px_rgba(15,23,42,0.03)] flex flex-col gap-4">
+            <!-- Recent 5 Transactions Mini Ledger (Mengisi Sisa Ruang Bawah) -->
+            <div class="bg-white rounded-[26px] p-5 border border-slate-200/80 shadow-[0_4px_25px_-5px_rgba(15,23,42,0.03)] flex-1 flex flex-col justify-between gap-4">
                 <div>
                     <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">5 Riwayat Transaksi Terakhir</h4>
                     <div class="divide-y divide-slate-100 text-xs">
@@ -107,16 +107,16 @@
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 mt-auto">
                     <span>Status Rekening: <strong class="text-emerald-600">Aktif</strong></span>
                     <span class="font-mono">Bank Mini Edubank</span>
                 </div>
             </div>
         </div>
 
-        <!-- Right: Transaction Operations (Tabs: Setor Tunai vs Tarik Tunai) -->
-        <div class="lg:col-span-7">
-            <div class="bg-white rounded-[28px] p-5 sm:p-6 md:p-8 border border-slate-200/80 shadow-[0_4px_30px_-5px_rgba(15,23,42,0.04)] flex flex-col gap-6">
+        <!-- Right: Transaction Operations (Tabs: Setor Tunai vs Tarik Tunai) Memanjang Sejajar Sidebar -->
+        <div class="lg:col-span-7 flex flex-col">
+            <div class="bg-white rounded-[28px] p-5 sm:p-6 md:p-8 border border-slate-200/80 shadow-[0_4px_30px_-5px_rgba(15,23,42,0.04)] flex-1 flex flex-col justify-between gap-6">
                 
                 <div class="space-y-5">
                     <!-- Segmented Tabs Button -->
@@ -140,8 +140,9 @@
                     <!-- ========================================================= -->
                     <!-- 1. FORM SETOR TUNAI                                       -->
                     <!-- ========================================================= -->
-                    <form id="depositForm" method="POST" action="{{ route('teller.transactions.deposit', $saver->id) }}" class="space-y-4">
+                    <form id="depositForm" method="POST" action="{{ route('teller.transactions.deposit', $saver->id) }}" onsubmit="event.preventDefault(); triggerDepositConfirm();" class="space-y-4">
                         @csrf
+                        <input type="hidden" name="transaction_type" value="deposit">
                         
                         <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-3.5 text-xs text-emerald-900 flex items-center gap-2">
                             <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -199,8 +200,9 @@
                     <!-- ========================================================= -->
                     <!-- 2. FORM TARIK TUNAI                                       -->
                     <!-- ========================================================= -->
-                    <form id="withdrawForm" method="POST" action="{{ route('teller.transactions.withdraw', $saver->id) }}" class="hidden space-y-4">
+                    <form id="withdrawForm" method="POST" action="{{ route('teller.transactions.withdraw', $saver->id) }}" onsubmit="event.preventDefault(); triggerWithdrawConfirm();" class="hidden space-y-4">
                         @csrf
+                        <input type="hidden" name="transaction_type" value="withdraw">
 
                         <div class="bg-rose-50/70 border border-rose-200/70 rounded-2xl p-3.5 text-xs text-rose-900 flex items-center gap-2">
                             <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
@@ -359,7 +361,7 @@
                 </div>
 
                 <!-- Footer Note -->
-                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 mt-auto">
                     <span>Layanan Transaksi Kas Bank Mini Siswa</span>
                     <span class="font-mono">Edubank SMKN 1 Bantul</span>
                 </div>
@@ -553,7 +555,9 @@
                 Silakan masukkan nominal penarikan terlebih dahulu.
             </p>
         </div>
-        <div class="pt-2">
+
+        <!-- Default Single Action Button -->
+        <div id="tellerAlertDefaultActions" class="pt-2">
             <button type="button" 
                     id="tellerAlertBtn"
                     onclick="closeTellerAlertModal()" 
@@ -561,25 +565,92 @@
                 Mengerti
             </button>
         </div>
+
+        <!-- PIN Required Quick Actions -->
+        <div id="tellerAlertPinActions" class="hidden pt-2 flex flex-col gap-2">
+            <button type="button" 
+                    onclick="closeTellerAlertModal(); requestMobilePin();" 
+                    class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-xs flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span>Minta PIN ke HP Siswa</span>
+            </button>
+            <div class="flex items-center gap-2">
+                <button type="button" 
+                        onclick="closeTellerAlertModal(); openManualPinInput();" 
+                        class="flex-1 py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all cursor-pointer">
+                    Input PIN di Loket
+                </button>
+                <button type="button" 
+                        onclick="closeTellerAlertModal();" 
+                        class="py-2 px-3 text-slate-400 hover:text-slate-600 text-xs font-medium transition-all cursor-pointer">
+                    Batal
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
 @push('scripts')
 <script>
+    // =========================================================================
+    // JAVASCRIPT LOGIC TRANSAKSI LOKET TELLER EDUBANK
+    // =========================================================================
+
+    /**
+     * Callback penampung yang akan dieksekusi setelah modal alert teller ditutup.
+     */
     let alertModalCallback = null;
 
+    /**
+     * Membuka wadah input PIN fisik di loket dan mengarahkan kursor langsung ke field input.
+     * Digunakan apabila nasabah memilih memasukkan 6 digit PIN secara manual di loket.
+     */
+    function openManualPinInput() {
+        const container = document.getElementById('manualPinContainer');
+        const pinInput = document.getElementById('withdraw_pin');
+        if (container) container.classList.remove('hidden');
+        if (pinInput) {
+            pinInput.focus();
+            pinInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    /**
+     * Menampilkan modal notifikasi/alert kustom teller dengan berbagai tipe tampilan:
+     * - 'pin_required' : Menampilkan tombol aksi Minta PIN HP atau Input PIN Loket.
+     * - 'warning'      : Kotak ikon berwarna kuning/amber untuk peringatan.
+     * - 'info'         : Kotak ikon berwarna biru untuk informasi.
+     * - 'error'        : Kotak ikon berwarna merah mawar untuk penolakan transaksi.
+     * 
+     * @param {string} title Judul pesan modal
+     * @param {string} message Pesan deskripsi rincian
+     * @param {Function|null} callback Fungsi opsional saat modal ditutup
+     * @param {string} type Tipe visual modal
+     */
     function showTellerAlert(title, message, callback = null, type = 'error') {
         document.getElementById('tellerAlertTitle').innerText = title;
         document.getElementById('tellerAlertMessage').innerText = message;
         alertModalCallback = callback;
 
         const iconBox = document.getElementById('tellerAlertIconBox');
-        if (type === 'warning') {
+        const defaultActions = document.getElementById('tellerAlertDefaultActions');
+        const pinActions = document.getElementById('tellerAlertPinActions');
+
+        if (type === 'pin_required') {
             iconBox.className = 'w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto shadow-xs';
-        } else if (type === 'info') {
-            iconBox.className = 'w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto shadow-xs';
+            if (defaultActions) defaultActions.classList.add('hidden');
+            if (pinActions) pinActions.classList.remove('hidden');
         } else {
-            iconBox.className = 'w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto shadow-xs';
+            if (pinActions) pinActions.classList.add('hidden');
+            if (defaultActions) defaultActions.classList.remove('hidden');
+
+            if (type === 'warning') {
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto shadow-xs';
+            } else if (type === 'info') {
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto shadow-xs';
+            } else {
+                iconBox.className = 'w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto shadow-xs';
+            }
         }
 
         const modal = document.getElementById('tellerAlertModal');
@@ -588,6 +659,9 @@
         modal.classList.add('flex');
     }
 
+    /**
+     * Menutup modal alert kustom teller dan memanggil fungsi callback (jika ada).
+     */
     function closeTellerAlertModal() {
         const modal = document.getElementById('tellerAlertModal');
         if (modal) {
@@ -602,6 +676,11 @@
         }
     }
 
+    /**
+     * Mengalihkan tab form aktif antara Setor Tunai (deposit) dan Tarik Tunai (withdraw).
+     * 
+     * @param {string} type 'deposit' atau 'withdraw'
+     */
     function switchTab(type) {
         const depBtn = document.getElementById('tabDepositBtn');
         const withBtn = document.getElementById('tabWithdrawBtn');
@@ -621,6 +700,12 @@
         }
     }
 
+    /**
+     * Mengisi nilai input nominal secara instan dari tombol nominal cepat (Quick Amount chips).
+     * 
+     * @param {string} type 'deposit' atau 'withdraw'
+     * @param {number} val Nilai nominal integer (misal: 50000)
+     */
     function setAmount(type, val) {
         if (type === 'deposit') {
             if (window.setCurrencyInputValue) {
@@ -637,12 +722,19 @@
         }
     }
 
-    // Modal Confirmation Handlers for Deposit
+    // =========================================================================
+    // MODAL KONFIRMASI SETOR TUNAI (DEPOSIT)
+    // =========================================================================
+
+    /**
+     * Memvalidasi input nominal setoran dan membuka modal konfirmasi sebelum dikirim ke server.
+     */
     function triggerDepositConfirm() {
         const amountInput = document.getElementById('deposit_amount');
         const rawAmount = String(amountInput.value || '').replace(/[^0-9]/g, '');
         const amountNum = parseInt(rawAmount, 10);
 
+        // Validasi batas minimal setoran perbankan Rp 10.000
         if (!amountNum || amountNum < 10000) {
             showTellerAlert('Nominal Belum Diisi', 'Silakan masukkan nominal setoran minimal Rp 10.000.', () => {
                 amountInput.focus();
@@ -650,6 +742,7 @@
             return;
         }
 
+        // Tampilkan nominal yang diformat rupiah pada modal konfirmasi
         const formatted = new Intl.NumberFormat('id-ID').format(amountNum);
         document.getElementById('confirmDepositAmount').innerText = 'Rp ' + formatted;
         const modal = document.getElementById('confirmDepositModal');
@@ -658,6 +751,9 @@
         modal.classList.add('flex');
     }
 
+    /**
+     * Menutup modal konfirmasi setoran tunai.
+     */
     function closeDepositConfirmModal() {
         const modal = document.getElementById('confirmDepositModal');
         if (modal) {
@@ -667,8 +763,14 @@
         }
     }
 
+    /**
+     * Variabel pengaman agar formulir tidak disubmit berkali-kali saat teller mengklik tombol (Anti Double-Submission).
+     */
     let isSubmittingTransaction = false;
 
+    /**
+     * Memproses submit form setor tunai ke server setelah disetujui pada modal konfirmasi.
+     */
     function submitDepositForm() {
         if (isSubmittingTransaction) return;
 
@@ -684,7 +786,7 @@
         }
         hiddenAmount.value = rawAmount;
 
-        // Anti double-entry guard: disable button immediately & show spinner
+        // Kunci tombol dan tampilkan spinner indikator pemrosesan
         isSubmittingTransaction = true;
         const confirmBtn = document.getElementById('btnConfirmDeposit');
         if (confirmBtn) {
@@ -702,7 +804,16 @@
         form.submit();
     }
 
-    // Modal Confirmation Handlers for Withdraw
+    // =========================================================================
+    // MODAL KONFIRMASI PENARIKAN TUNAI (WITHDRAW)
+    // =========================================================================
+
+    /**
+     * Memvalidasi seluruh syarat penarikan sebelum memunculkan modal konfirmasi:
+     * 1. Nominal minimal Rp 10.000.
+     * 2. Nominal tidak melebihi saldo maksimal yang dapat ditarik (Saldo Tabungan - Saldo Mengendap Rp 10.000).
+     * 3. Wajib memiliki salah satu otorisasi: Token Persetujuan Mobile Siswa ATAU 6 digit PIN fisik di loket.
+     */
     function triggerWithdrawConfirm() {
         const form = document.getElementById('withdrawForm');
         const amountInput = document.getElementById('withdraw_amount');
@@ -728,14 +839,14 @@
         const manualPinInput = document.getElementById('withdraw_pin');
         const manualPin = manualPinInput ? manualPinInput.value.trim() : '';
 
-        // Must have either mobile auth approved OR 6-digit manual PIN
+        // Validasi keberadaan otorisasi PIN (harus ada token push HP ATAU input PIN manual 6 digit)
         if (!authToken && (!manualPin || manualPin.length !== 6)) {
-            showTellerAlert('Otorisasi PIN Diperlukan', 'Silakan klik "Minta PIN" ke HP siswa atau masukkan 6 digit PIN manual di loket.', () => {
-                if (manualPinInput) {
-                    document.getElementById('manualPinContainer').classList.remove('hidden');
-                    manualPinInput.focus();
-                }
-            });
+            showTellerAlert(
+                'Otorisasi PIN Diperlukan', 
+                'Penarikan tunai belum dapat diproses karena belum ada otorisasi PIN. Silakan minta otorisasi PIN ke HP siswa atau masukkan 6 digit PIN di loket.', 
+                null, 
+                'pin_required'
+            );
             return;
         }
 
@@ -748,6 +859,9 @@
         modal.classList.add('flex');
     }
 
+    /**
+     * Menutup modal konfirmasi penarikan tunai.
+     */
     function closeWithdrawConfirmModal() {
         const modal = document.getElementById('confirmWithdrawModal');
         if (modal) {
@@ -757,6 +871,9 @@
         }
     }
 
+    /**
+     * Memproses submit form penarikan tunai ke server setelah disetujui pada modal konfirmasi.
+     */
     function submitWithdrawForm() {
         if (isSubmittingTransaction) return;
 
@@ -772,7 +889,7 @@
         }
         hiddenAmount.value = rawAmount;
 
-        // Anti double-entry guard: disable button immediately & show spinner
+        // Kunci tombol penarikan agar terhindar dari double debit
         isSubmittingTransaction = true;
         const confirmBtn = document.getElementById('btnConfirmWithdraw');
         if (confirmBtn) {
@@ -790,6 +907,7 @@
         form.submit();
     }
 
+    // Shortcut keyboard Esc untuk menutup seluruh modal aktif
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeTellerAlertModal();
@@ -800,13 +918,16 @@
     });
 
     // =========================================================================
-    // Real-Time Mobile Push PIN Authorization Handlers
+    // REAL-TIME MOBILE PUSH PIN AUTHORIZATION HANDLERS (OTORISASI HP SISWA)
     // =========================================================================
-    let currentPinRequestId = null;
-    let pinPollInterval = null;
-    let pinCountdownTimer = null;
-    let pinRemainingSeconds = 120;
+    let currentPinRequestId = null;  // ID permintaan PIN yang aktif di database
+    let pinPollInterval = null;      // Timer interval polling status PIN ke server (1.5 detik)
+    let pinCountdownTimer = null;    // Timer hitung mundur durasi aktif otorisasi (120 detik)
+    let pinRemainingSeconds = 120;   // Sisa detik durasi permintaan PIN
 
+    /**
+     * Membuka / menyembunyikan kontainer field input PIN manual di loket.
+     */
     function toggleManualPinInput() {
         const container = document.getElementById('manualPinContainer');
         const pinInput = document.getElementById('withdraw_pin');
@@ -818,6 +939,9 @@
         }
     }
 
+    /**
+     * Mereset status otorisasi PIN mobile siswa kembali ke awal jika teller ingin meminta ulang.
+     */
     function resetMobileAuth() {
         document.getElementById('withdraw_authorization_token').value = '';
         document.getElementById('mobileAuthSuccessBadge').classList.add('hidden');
@@ -827,12 +951,17 @@
         btn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> <span>Minta PIN</span>`;
     }
 
+    /**
+     * Mengirim permintaan verifikasi PIN secara nirkabel (push notification / real-time popup)
+     * langsung ke aplikasi mobile siswa yang terpasang di smartphone nasabah.
+     */
     async function requestMobilePin() {
         const amountInput = document.getElementById('withdraw_amount');
         const rawAmount = String(amountInput.value || '').replace(/[^0-9]/g, '');
         const amountNum = parseInt(rawAmount, 10);
         const maxWithdrawable = {{ $maxWithdrawable }};
 
+        // Pastikan nominal penarikan sudah valid
         if (!amountNum || amountNum < 10000) {
             showTellerAlert(
                 'Nominal Belum Diisi',
@@ -860,6 +989,7 @@
         btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> <span>Menghubungi HP...</span>`;
 
         try {
+            // Panggil API teller untuk membuat pin_request di backend
             const res = await fetch("{{ route('teller.transactions.request-pin', $saver->id) }}", {
                 method: 'POST',
                 headers: {
@@ -881,17 +1011,18 @@
                 return;
             }
 
+            // Simpan Request ID dan inisialisasi countdown
             currentPinRequestId = data.request_id;
             pinRemainingSeconds = 120;
 
-            // Setup and open radar modal
+            // Atur tampilan modal animasi radar
             const formatted = new Intl.NumberFormat('id-ID').format(amountNum);
             document.getElementById('radarAmountText').innerText = 'Rp ' + formatted;
             document.getElementById('radarStatusText').innerText = 'Menunggu siswa memasukkan PIN...';
             document.getElementById('radarStatusText').className = 'font-semibold text-blue-700';
             document.getElementById('radarTimer').innerText = '120s';
             
-            // Reset modal graphics
+            // Reset ikon dan efek pulsa radar
             document.getElementById('radarIconBox').className = 'relative w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25 transition-all';
             document.getElementById('radarPhoneIcon').classList.remove('hidden');
             document.getElementById('radarCheckIcon').classList.add('hidden');
@@ -905,7 +1036,7 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            // Start Countdown
+            // Mulai hitung mundur durasi permintaan
             clearInterval(pinCountdownTimer);
             pinCountdownTimer = setInterval(() => {
                 pinRemainingSeconds--;
@@ -916,7 +1047,7 @@
                 }
             }, 1000);
 
-            // Start Polling every 1.5s
+            // Mulai polling status ke server setiap 1.5 detik
             clearInterval(pinPollInterval);
             pinPollInterval = setInterval(pollPinStatus, 1500);
 
@@ -929,6 +1060,9 @@
         }
     }
 
+    /**
+     * Memeriksa status respons nasabah ke server secara periodik (setiap 1.5 detik).
+     */
     async function pollPinStatus() {
         if (!currentPinRequestId) return;
 
@@ -939,15 +1073,20 @@
             });
             const data = await res.json();
 
+            // Respon disetujui oleh siswa di smartphone
             if (data.status === 'approved') {
                 clearInterval(pinPollInterval);
                 clearInterval(pinCountdownTimer);
                 handlePinApproved(data.token);
-            } else if (data.status === 'rejected') {
+            } 
+            // Siswa menolak otorisasi di HP
+            else if (data.status === 'rejected') {
                 clearInterval(pinPollInterval);
                 clearInterval(pinCountdownTimer);
                 handlePinRejected();
-            } else if (data.status === 'expired') {
+            } 
+            // Batas waktu otorisasi kedaluwarsa
+            else if (data.status === 'expired') {
                 clearInterval(pinPollInterval);
                 clearInterval(pinCountdownTimer);
                 handlePinTimeout();
@@ -957,8 +1096,16 @@
         }
     }
 
+    /**
+     * Menangani keberhasilan otorisasi PIN dari smartphone siswa:
+     * - Animasi transisi radar ke centang hijau sukses.
+     * - Menempelkan token otorisasi ke input hidden formulir penarikan.
+     * - Mengubah visual kartu otorisasi loket menjadi lencana hijau siap eksekusi.
+     * 
+     * @param {string} token Token otorisasi berumur 90 detik dari server
+     */
     function handlePinApproved(token) {
-        // Success animation
+        // Animasi grafis sukses hijau
         document.getElementById('radarPulseRing').classList.add('hidden');
         document.getElementById('radarInnerRing').classList.add('hidden');
         document.getElementById('radarPhoneIcon').classList.add('hidden');
@@ -969,14 +1116,14 @@
         document.getElementById('radarStatusText').innerText = 'Selesai';
         document.getElementById('radarStatusText').className = 'font-semibold text-emerald-700';
 
-        // Set token
+        // Simpan token otorisasi ke input hidden form
         document.getElementById('withdraw_authorization_token').value = token;
         
-        // Remove required from manual pin input
+        // Hapus keharusan input PIN fisik di loket
         const pinInput = document.getElementById('withdraw_pin');
         if (pinInput) pinInput.removeAttribute('required');
 
-        // Close modal after 1s and show green badge
+        // Tutup modal radar secara otomatis setelah 1 detik
         setTimeout(() => {
             closeMobilePinRequestModal();
             document.getElementById('mobileAuthCard').classList.add('hidden');
@@ -984,16 +1131,25 @@
         }, 1000);
     }
 
+    /**
+     * Menangani kondisi ketika siswa menolak verifikasi penarikan di smartphonenya.
+     */
     function handlePinRejected() {
         closeMobilePinRequestModal();
         showTellerAlert('Penarikan Ditolak', 'Nasabah menolak permintaan otorisasi di HP mereka.');
     }
 
+    /**
+     * Menangani kondisi ketika waktu otorisasi 120 detik berakhir tanpa respon.
+     */
     function handlePinTimeout() {
         closeMobilePinRequestModal();
         showTellerAlert('Waktu Otorisasi Habis', 'Siswa belum memasukkan PIN di HP. Silakan coba minta lagi atau input PIN manual.');
     }
 
+    /**
+     * Membatalkan permintaan PIN yang sedang berlangsung ke server.
+     */
     async function cancelMobilePinRequest() {
         clearInterval(pinPollInterval);
         clearInterval(pinCountdownTimer);
@@ -1015,6 +1171,9 @@
         closeMobilePinRequestModal();
     }
 
+    /**
+     * Menutup modal radar pencarian HP siswa secara fisik dari layar.
+     */
     function closeMobilePinRequestModal() {
         const modal = document.getElementById('mobilePinRequestModal');
         if (modal) {
@@ -1024,19 +1183,49 @@
         }
     }
 
+    // =========================================================================
+    // INISIALISASI HALAMAN SAAT DOM SELESAI DIMUAT (PAGE LIFECYCLE)
+    // =========================================================================
     document.addEventListener('DOMContentLoaded', function () {
-        @if(session('error'))
-            const errorMsg = @json(session('error'));
+        @php
+            // Deteksi apakah terjadi kesalahan pada aksi penarikan tunai
+            $isWithdrawAction = old('transaction_type') === 'withdraw' || $errors->has('security_pin') || $errors->has('authorization_token') || (session('error') && (str_contains(strtolower(session('error')), 'pin') || str_contains(strtolower(session('error')), 'penarikan')));
+            $hasAnyError = session('error') || $errors->any();
+            $errorMessage = session('error') ?? ($errors->any() ? $errors->first() : null);
+        @endphp
+
+        // Tampilkan modal pesan penolakan transaksi jika terjadi error dari controller
+        @if($hasAnyError)
+            const errorMsg = @json($errorMessage);
+            const isPinError = errorMsg.toLowerCase().includes('pin');
             const isLimitError = errorMsg.includes('Batas penarikan harian');
-            showTellerAlert(
-                isLimitError ? 'Batas Penarikan Harian Terlampaui' : 'Transaksi Ditolak', 
-                errorMsg, 
-                null, 
-                'error'
-            );
+
+            @if($isWithdrawAction)
+                // Pertahankan tab Tarik Tunai agar teller tidak perlu berpindah tab lagi
+                switchTab('withdraw');
+                showTellerAlert(
+                    isPinError ? 'Otorisasi PIN Diperlukan' : (isLimitError ? 'Batas Penarikan Harian Terlampaui' : 'Transaksi Penarikan Ditolak'),
+                    errorMsg,
+                    null,
+                    isPinError ? 'pin_required' : 'error'
+                );
+            @else
+                showTellerAlert('Transaksi Ditolak', errorMsg, null, 'error');
+            @endif
+        @elseif(old('transaction_type') === 'withdraw')
             switchTab('withdraw');
         @endif
 
+        // Kembalikan nominal input sebelumnya jika form gagal validasi
+        @if(old('amount'))
+            @if(old('transaction_type') === 'withdraw')
+                setAmount('withdraw', {{ (int) old('amount') }});
+            @else
+                setAmount('deposit', {{ (int) old('amount') }});
+            @endif
+        @endif
+
+        // Isi nominal otomatis jika teller datang dari daftar rencana penarikan
         @if(!empty($prefilledAmount))
             setAmount('withdraw', {{ (int) $prefilledAmount }});
             switchTab('withdraw');

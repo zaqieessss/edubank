@@ -66,40 +66,59 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* Sidebar Extend Tooltip (Melayang Presisi di Samping Kanan Ikon) */
+        .sidebar-tooltip {
+            position: absolute !important;
+            left: calc(100% + 14px) !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            white-space: nowrap !important;
+            z-index: 9999 !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: opacity 0.15s ease, visibility 0.15s ease !important;
+        }
+
+        .group:hover .sidebar-tooltip {
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        .sidebar-tooltip-arrow {
+            position: absolute !important;
+            left: -4px !important;
+            top: 50% !important;
+            transform: translateY(-50%) rotate(45deg) !important;
+            width: 8px !important;
+            height: 8px !important;
+        }
     </style>
     @stack('styles')
 </head>
-<body class="h-screen w-screen p-0 flex overflow-hidden bg-[#F8FAFC] relative selection:bg-blue-600 selection:text-white">
+<body class="h-screen w-screen p-0 flex overflow-hidden bg-[#F0F4F8] relative selection:bg-blue-600 selection:text-white">
 
     <!-- ========================================================================= -->
-    <!-- AMBIENT SOFT & ELEGANT BLUE GRADIENT BACKGROUND (Admin & Teller Pages)     -->
+    <!-- AMBIENT SOFT DIAGONAL BLUE ORB GRADIENTS (Diletakkan di Paling Belakang) -->
     <!-- ========================================================================= -->
-    <div class="fixed inset-0 pointer-events-none select-none overflow-hidden z-0">
-        <!-- Soft Ambient Atmospheric Blue Gradient Glows -->
-        <div class="absolute -top-40 -left-40 w-[780px] h-[780px] rounded-full bg-gradient-to-br from-blue-500/14 via-sky-400/10 to-transparent blur-[140px]"></div>
-        <div class="absolute top-1/4 -right-36 w-[650px] h-[650px] rounded-full bg-gradient-to-bl from-sky-400/12 via-blue-400/8 to-transparent blur-[150px]"></div>
-        <div class="absolute -bottom-48 -right-32 w-[850px] h-[850px] rounded-full bg-gradient-to-tl from-blue-600/12 via-indigo-500/8 to-transparent blur-[160px]"></div>
-        <div class="absolute -bottom-40 left-1/4 w-[700px] h-[700px] rounded-full bg-gradient-to-tr from-sky-400/10 via-blue-500/8 to-transparent blur-[150px]"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[600px] rounded-full bg-radial from-blue-200/20 via-sky-100/10 to-transparent blur-[160px]"></div>
+    <div class="fixed inset-0 pointer-events-none select-none overflow-hidden -z-10" style="z-index: -10;">
+        <!-- Orb Kiri Atas (Top-Left Soft Cyan-Blue Aura) -->
+        <div class="absolute -top-40 -left-40 w-[700px] h-[700px] rounded-full bg-gradient-to-br from-blue-600/25 via-sky-400/18 to-transparent blur-[90px]"></div>
+        <div class="absolute -top-10 -left-10 w-[420px] h-[420px] rounded-full bg-gradient-to-r from-blue-500/20 to-sky-400/15 blur-[65px]"></div>
 
-        <!-- Subtle Dot Matrix Pattern -->
-        <svg class="absolute inset-0 w-full h-full text-slate-400/20 opacity-25" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <pattern id="appBgDots" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse">
-                    <circle cx="2" cy="2" r="1" fill="currentColor" />
-                </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#appBgDots)" />
-        </svg>
+        <!-- Orb Kanan Bawah (Bottom-Right Soft Royal Blue & Indigo Aura) -->
+        <div class="absolute -bottom-44 -right-44 w-[750px] h-[750px] rounded-full bg-gradient-to-tl from-blue-700/25 via-indigo-600/18 to-transparent blur-[95px]"></div>
+        <div class="absolute -bottom-16 -right-16 w-[450px] h-[450px] rounded-full bg-gradient-to-l from-indigo-500/20 to-blue-500/15 blur-[70px]"></div>
     </div>
 
-    <!-- Full-bleed Container (Full ke pojokan layar, tanpa card luar) -->
+    <!-- Full-bleed Container (Berada di atas layer background) -->
     <div class="w-full h-full flex overflow-hidden p-3 md:p-3.5 gap-3 relative z-10">
 
         <!-- ========================================================================= -->
-        <!-- FLOATING SIDEBAR DOCK (Melayang Ramping & Elegan)                          -->
+        <!-- FLOATING SIDEBAR DOCK (Melayang Ramping & Elegan - Solid Putih Bersih)   -->
         <!-- ========================================================================= -->
-        <aside class="w-18 md:w-20 bg-white/95 backdrop-blur-md rounded-[26px] border border-slate-200/80 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.06)] flex flex-col items-center py-4 justify-between shrink-0 select-none z-30">
+        <aside class="w-18 md:w-20 bg-white rounded-[26px] border border-slate-200/80 shadow-[0_10px_30px_-5px_rgba(15,23,42,0.06)] flex flex-col items-center py-4 justify-between shrink-0 select-none z-30 overflow-visible relative">
             
             <!-- Logo Icon -->
             <div class="flex flex-col items-center gap-1">
@@ -110,7 +129,7 @@
             </div>
 
             <!-- Navigation Menu Icons (Responsive max-height with no-scrollbar) -->
-            <nav class="flex flex-col items-center gap-1.5 md:gap-2 w-full px-2 my-auto overflow-y-auto no-scrollbar max-h-[calc(100vh-170px)]">
+            <nav class="flex flex-col items-center gap-1 md:gap-1.5 w-full px-2 my-auto overflow-visible relative">
                 @if(Auth::user()->role === 'admin')
                     <!-- 1. Dashboard -->
                     <a href="{{ route('admin.dashboard') }}" 
@@ -118,8 +137,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Dashboard
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -129,8 +149,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Members (Siswa)
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -140,8 +161,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Savers (Nasabah)
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -151,8 +173,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Account (Rekening)
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -170,8 +193,9 @@
                                 {{ $pendingWithdrawalsCount > 9 ? '9+' : $pendingWithdrawalsCount }}
                             </span>
                         @endif
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Pengajuan Penarikan H-1
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -181,8 +205,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Users (Pengguna)
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -192,8 +217,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Daily Report
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -203,8 +229,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Journal (Buku Besar)
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -214,20 +241,34 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Laporan Transaksi
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
-                    <!-- 8. Setting (Konfigurasi Sistem) -->
+                    <!-- 9. Kirim Notifikasi Broadcast ke Semua Nasabah -->
+                    <a href="{{ route('admin.broadcast-notifications.index') }}" 
+                       class="relative group w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 {{ request()->routeIs('admin.broadcast-notifications.*') ? 'bg-slate-900 text-white shadow-md shadow-slate-900/20' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100/80' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
+                            Kirim Notifikasi
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
+                        </span>
+                    </a>
+
+                    <!-- 10. Setting (Konfigurasi Sistem) -->
                     <a href="{{ route('admin.settings.index') }}" 
                        class="relative group w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 {{ request()->routeIs('admin.settings.*') ? 'bg-slate-900 text-white shadow-md shadow-slate-900/20' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100/80' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Setting
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
                 @elseif(Auth::user()->role === 'teller')
@@ -237,8 +278,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Dashboard
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -248,8 +290,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Transaksi
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -267,8 +310,9 @@
                                 {{ $todayApprovedWithdrawals }}
                             </span>
                         @endif
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Antrean Penarikan H-1
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -278,8 +322,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Buka Rekening
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -289,8 +334,21 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Daily Report
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
+                        </span>
+                    </a>
+
+                    <!-- 5. Status Layanan Bank (Buka / Tutup Operasional) -->
+                    <a href="{{ route('teller.bank-status.index') }}" 
+                       class="relative group w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 {{ request()->routeIs('teller.bank-status.*') ? 'bg-slate-900 text-white shadow-md shadow-slate-900/20' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100/80' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
+                            Status Layanan Bank
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
                 @elseif(Auth::user()->role === 'saver')
@@ -300,8 +358,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Tabungan Digital
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
 
@@ -311,8 +370,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                         </svg>
-                        <span class="absolute left-16 bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                        <span class="sidebar-tooltip bg-slate-900 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-slate-950/25 flex items-center drop-shadow-md">
                             Buku Tabungan / Mutasi
+                            <span class="sidebar-tooltip-arrow bg-slate-900"></span>
                         </span>
                     </a>
                 @endif
@@ -322,13 +382,13 @@
             <form method="POST" action="{{ route('logout') }}" class="w-full px-2">
                 @csrf
                 <button type="submit" 
-                        class="relative group w-11 h-11 mx-auto rounded-2xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all duration-200" 
-                        title="Logout">
+                        class="relative group w-11 h-11 mx-auto rounded-2xl flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all duration-200">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                     </svg>
-                    <span class="absolute left-16 bg-rose-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg z-50">
+                    <span class="sidebar-tooltip bg-rose-600 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-xl shadow-rose-950/25 flex items-center drop-shadow-md">
                         Logout
+                        <span class="sidebar-tooltip-arrow bg-rose-600"></span>
                     </span>
                 </button>
             </form>
@@ -339,8 +399,8 @@
         <!-- ========================================================================= -->
         <main class="flex-1 flex flex-col min-w-0 h-full gap-3 overflow-hidden">
             
-            <!-- FLOATING TOPBAR PILL (Sesuai Referensi Gambar) -->
-            <header class="h-14 bg-white/95 backdrop-blur-md rounded-[22px] border border-slate-200/70 shadow-sm px-4 flex items-center justify-between shrink-0">
+            <!-- FLOATING TOPBAR PILL (Solid Putih Bersih di Atas Layer Background) -->
+            <header class="h-14 bg-white rounded-[22px] border border-slate-200/70 shadow-sm px-4 flex items-center justify-between shrink-0 z-20">
                 
                 <!-- Kiri: Breadcrumb / Page Title -->
                 <div class="flex items-center gap-2">

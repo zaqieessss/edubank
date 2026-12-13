@@ -4,7 +4,7 @@
 @section('page_title', 'Tutup Kas Harian')
 
 @section('content')
-<div class="min-h-full flex-1 flex flex-col justify-between gap-4 pb-2">
+<div class="min-h-full flex-1 flex flex-col gap-3.5 pb-1">
 
     <!-- Top Navigation Card (Konsisten & Rapi Terbungkus Card) -->
     <div class="bg-white rounded-[24px] p-5 border border-slate-200/70 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)] shrink-0 flex items-center justify-between gap-3">
@@ -55,6 +55,12 @@
                 <p class="text-xs leading-relaxed text-emerald-900">
                     Laporan kas untuk hari ini (Rp {{ number_format($todayClosing->physical_cash, 0, ',', '.') }}) telah diverifikasi dan dana telah diserahterimakan ke brankas utama. Buku harian telah ditutup.
                 </p>
+                <div class="pt-2">
+                    <a href="{{ route('teller.daily-closings.print', $todayClosing->id) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800 shadow-xs hover:bg-emerald-100/50 transition-all">
+                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Cetak Berita Acara Rekapitulasi (PDF)</span>
+                    </a>
+                </div>
             </div>
         @elseif(in_array($todayClosing->status, ['submitted', 'discrepancy']))
             <!-- Warning Banner: Already Closed Today & Waiting -->
@@ -66,6 +72,12 @@
                 <p class="text-xs leading-relaxed">
                     Laporan penutupan kas untuk tanggal <strong>{{ \Carbon\Carbon::parse($summary['date'])->translatedFormat('d F Y') }}</strong> sudah diajukan (Kas Fisik: Rp {{ number_format($todayClosing->physical_cash, 0, ',', '.') }}). Laporan sedang menunggu verifikasi serah terima brankas oleh Administrator.
                 </p>
+                <div class="pt-2">
+                    <a href="{{ route('teller.daily-closings.print', $todayClosing->id) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-amber-200 rounded-xl text-xs font-semibold text-amber-800 shadow-xs hover:bg-amber-100/50 transition-all">
+                        <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Cetak Bukti Pengajuan Kas (PDF)</span>
+                    </a>
+                </div>
             </div>
         @endif
     @endif
@@ -235,7 +247,7 @@
         </div>
 
         <!-- Subtle Footer Alignment -->
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 mt-auto">
             <span>Rekonsiliasi Kas Laci Loket</span>
             <span class="font-mono">Edubank SMKN 1 Bantul</span>
         </div>

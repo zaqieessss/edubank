@@ -209,7 +209,14 @@ class AuthController extends Controller
         $request->validate([
             'email'       => 'required|email',
             'reset_token' => 'required|string',
-            'password'    => 'required|string|min:6|confirmed',
+            'password'    => [
+                'required', 
+                'string', 
+                \Illuminate\Validation\Rules\Password::min(12)->letters()->mixedCase()->numbers()->symbols(), 
+                'confirmed'
+            ],
+        ], [
+            'password.min' => 'Password minimal 12 karakter dan wajib kombinasi huruf besar, huruf kecil, angka, serta simbol.',
         ]);
 
         $record = DB::table('password_reset_tokens')->where('email', $request->email)->first();

@@ -41,7 +41,7 @@
             </span>
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-2xl font-bold tracking-tight text-amber-500">
-                    {{ number_format(\App\Models\DailyClosing::where('teller_id', Auth::id())->where('status', 'submitted')->count(), 0, ',', '.') }}
+                    {{ number_format(\App\Models\DailyClosing::where('teller_id', Auth::id())->whereIn('status', ['submitted', 'discrepancy'])->count(), 0, ',', '.') }}
                 </span>
                 <span class="text-xs text-amber-500/80 font-medium">Laporan</span>
             </div>
@@ -78,6 +78,7 @@
                             <th class="py-2.5 px-3 font-medium text-center">Selisih</th>
                             <th class="py-2.5 px-3 font-medium text-center">Status Brankas</th>
                             <th class="py-2.5 px-3 font-medium">Catatan / Alasan</th>
+                            <th class="py-2.5 px-3 font-medium text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-50">
@@ -140,10 +141,19 @@
                                         <span class="text-slate-600">{{ $c->notes ? Str::limit($c->notes, 40) : '-' }}</span>
                                     @endif
                                 </td>
+                                <td class="py-3 px-3 text-center whitespace-nowrap">
+                                    <a href="{{ route('teller.daily-closings.print', $c->id) }}" 
+                                       target="_blank" 
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-xs font-semibold transition-colors shadow-xs"
+                                       title="Cetak Berita Acara Rekapitulasi Kas (PDF)">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                        <span>Cetak PDF</span>
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-slate-400">
+                                <td colspan="7" class="py-8 text-center text-slate-400">
                                     Belum ada catatan penutupan kas harian.
                                 </td>
                             </tr>

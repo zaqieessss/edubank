@@ -30,12 +30,12 @@ class DailyClosing extends Model
     {
         return [
             'closing_date' => 'date',
-            'opening_balance' => 'integer',
-            'total_deposits' => 'integer',
-            'total_withdrawals' => 'integer',
-            'system_balance' => 'integer',
-            'physical_cash' => 'integer',
-            'difference' => 'integer',
+            'opening_balance' => 'decimal:2',
+            'total_deposits' => 'decimal:2',
+            'total_withdrawals' => 'decimal:2',
+            'system_balance' => 'decimal:2',
+            'physical_cash' => 'decimal:2',
+            'difference' => 'decimal:2',
         ];
     }
 

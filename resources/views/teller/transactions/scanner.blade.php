@@ -4,7 +4,7 @@
 @section('page_title', 'Scanner Kartu Siswa')
 
 @section('content')
-<div class="min-h-full flex-1 flex flex-col justify-between gap-3.5 pb-2">
+<div class="min-h-full flex-1 flex flex-col gap-3.5 pb-1">
 
     <!-- Top Navigation Card (Konsisten & Rapi Bento Style) -->
     <div class="bg-white rounded-[22px] px-5 py-3 border border-slate-200/70 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.03)] shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -57,7 +57,7 @@
             </div>
 
             <!-- Camera Viewport Container (Terkunci Sempurna di dalam Card, Anti Offside) -->
-            <div class="relative w-full max-w-sm h-52 sm:h-56 mx-auto bg-slate-950 rounded-2xl overflow-hidden border-2 border-slate-800 shadow-inner flex items-center justify-center shrink-0">
+            <div class="relative w-full max-w-md h-60 sm:h-64 mx-auto bg-slate-950 rounded-2xl overflow-hidden border-2 border-slate-800 shadow-inner flex items-center justify-center shrink-0">
                 <!-- Video target element -->
                 <div id="reader" class="w-full h-full overflow-hidden flex items-center justify-center"></div>
 
@@ -73,7 +73,7 @@
                 
                 <!-- Scan Overlay Frame -->
                 <div id="scan-frame" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-10">
-                    <div class="w-40 h-40 border-2 border-blue-400/90 rounded-2xl relative shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]">
+                    <div class="w-48 h-48 border-2 border-blue-400/90 rounded-2xl relative shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]">
                         <div class="absolute -top-1 -left-1 w-5 h-5 border-t-4 border-l-4 border-blue-400 rounded-tl-lg"></div>
                         <div class="absolute -top-1 -right-1 w-5 h-5 border-t-4 border-r-4 border-blue-400 rounded-tr-lg"></div>
                         <div class="absolute -bottom-1 -left-1 w-5 h-5 border-b-4 border-l-4 border-blue-400 rounded-bl-lg"></div>
@@ -146,7 +146,7 @@
 #reader {
     width: 100% !important;
     height: 100% !important;
-    max-height: 256px !important;
+    max-height: 290px !important;
     overflow: hidden !important;
     border: none !important;
     display: flex !important;
@@ -160,7 +160,7 @@
 #reader__scan_region {
     width: 100% !important;
     height: 100% !important;
-    max-height: 256px !important;
+    max-height: 290px !important;
     overflow: hidden !important;
     display: flex !important;
     align-items: center !important;
@@ -173,7 +173,7 @@
 #reader__scan_region video {
     width: 100% !important;
     height: 100% !important;
-    max-height: 256px !important;
+    max-height: 290px !important;
     object-fit: cover !important;
     border-radius: 1rem !important;
     margin: 0 !important;
@@ -239,6 +239,10 @@
             if (isProcessing) return;
             isProcessing = true;
 
+            if (navigator.vibrate) {
+                try { navigator.vibrate(80); } catch (_) {}
+            }
+
             setBadge('active', 'QR Berhasil!');
             statusEl.innerHTML = `<span class="text-emerald-600 font-bold">QR Terdeteksi: <span class="font-mono">${decodedText}</span>. Membuka data siswa...</span>`;
 
@@ -276,7 +280,14 @@
 
             try {
                 if (!html5QrCode) {
-                    html5QrCode = new Html5QrcodeClass("reader");
+                    const formats = window.Html5QrcodeSupportedFormats ? [window.Html5QrcodeSupportedFormats.QR_CODE] : undefined;
+                    html5QrCode = new Html5QrcodeClass("reader", {
+                        formatsToSupport: formats,
+                        verbose: false,
+                        experimentalFeatures: {
+                            useBarCodeDetectorIfSupported: true
+                        }
+                    });
                 }
 
                 // Check available cameras
@@ -321,13 +332,13 @@
                 statusEl.innerHTML = 'Menghubungkan ke kamera...';
 
                 const config = {
-                    fps: 15,
+                    fps: 25,
                     qrbox: function(viewfinderWidth, viewfinderHeight) {
                         const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-                        const qrboxSize = Math.floor(minEdge * 0.7);
+                        const qrboxSize = Math.max(180, Math.floor(minEdge * 0.82));
                         return {
-                            width: Math.max(150, Math.min(qrboxSize, 180)),
-                            height: Math.max(150, Math.min(qrboxSize, 180))
+                            width: qrboxSize,
+                            height: qrboxSize
                         };
                     },
                     aspectRatio: 1.333333

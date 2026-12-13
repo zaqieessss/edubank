@@ -43,15 +43,55 @@
             </div>
         </div>
 
-        <!-- Quick Action QR Button (Top Right Header) -->
-        <button type="button" 
-                onclick="openQrSheet()" 
-                class="w-10 h-10 rounded-2xl bg-white border border-slate-200/90 shadow-sm shadow-blue-900/5 flex items-center justify-center text-blue-600 hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
-                title="Tampilkan QR Rekening">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
-            </svg>
-        </button>
+        <!-- Quick Action Notification & QR Buttons (Top Right Header) -->
+        <div class="flex items-center gap-2">
+            <!-- Notification Bell Button -->
+            <button type="button" 
+                    onclick="openNotificationSheet()" 
+                    class="relative w-10 h-10 rounded-2xl bg-white border border-slate-200/90 shadow-sm shadow-blue-900/5 flex items-center justify-center text-slate-600 hover:text-blue-600 hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+                    title="Pemberitahuan & Notifikasi">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                @if(isset($broadcastNotifications) && count($broadcastNotifications) > 0)
+                    <span id="notifBadgeDot" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shadow-sm animate-pulse">
+                        {{ count($broadcastNotifications) > 9 ? '9+' : count($broadcastNotifications) }}
+                    </span>
+                @endif
+            </button>
+
+            <!-- Quick Action QR Button -->
+            <button type="button" 
+                    onclick="openQrSheet()" 
+                    class="w-10 h-10 rounded-2xl bg-white border border-slate-200/90 shadow-sm shadow-blue-900/5 flex items-center justify-center text-blue-600 hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+                    title="Tampilkan QR Rekening">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 1B. BANK OPERATIONAL STATUS BANNER (Status Buka / Tutup Layanan Bank)     -->
+    <!-- ========================================================================= -->
+    <div class="rounded-2xl px-3.5 py-2.5 border transition-all flex items-center gap-2.5 {{ ($bankStatus ?? 'open') === 'open' ? 'bg-emerald-50/70 border-emerald-200/60 text-emerald-900' : 'bg-rose-50/70 border-rose-200/60 text-rose-900' }}">
+        <span class="relative flex h-2.5 w-2.5 shrink-0">
+            @if(($bankStatus ?? 'open') === 'open')
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            @else
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+            @endif
+        </span>
+        <div class="flex-1 min-w-0 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold tracking-tight shrink-0">
+                {{ ($bankStatus ?? 'open') === 'open' ? 'Loket Bank Buka' : 'Loket Bank Tutup' }}
+            </span>
+            <p class="text-[11px] text-slate-500 truncate text-right font-medium">
+                {{ $bankStatusNote ?? (($bankStatus ?? 'open') === 'open' ? 'Siap melayani transaksi kasir' : 'Layanan sedang diistirahatkan') }}
+            </p>
+        </div>
     </div>
 
     <!-- ========================================================================= -->
@@ -327,8 +367,118 @@
     </div>
 </div>
 
+<!-- Modal: Notification Sheet (Pengumuman & Notifikasi Siswa) -->
+<div id="notificationSheet" class="hidden fixed inset-0 z-50 items-end md:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 md:p-4" onclick="if(event.target === this) closeNotificationSheet()">
+    <div class="w-full max-w-[480px] max-h-[85vh] bg-white rounded-t-[32px] md:rounded-[28px] p-6 shadow-2xl flex flex-col border border-slate-100 overflow-hidden animate-in fade-in duration-200">
+        
+        <!-- Header -->
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-slate-900">Pemberitahuan & Notifikasi</h3>
+                    <p class="text-[11px] text-slate-400">Pengumuman resmi dari Admin & Loket Kasir</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeNotificationSheet()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm font-bold cursor-pointer transition-colors">&times;</button>
+        </div>
+
+        <!-- Scrollable Notifications List -->
+        <div class="overflow-y-auto py-4 space-y-3 flex-1 min-h-[220px] max-h-[50vh] pr-1">
+            @if(isset($broadcastNotifications) && count($broadcastNotifications) > 0)
+                @foreach($broadcastNotifications as $notif)
+                    @php
+                        $badgeBg = match($notif->type) {
+                            'announcement' => 'bg-amber-50 text-amber-700 border-amber-200',
+                            'warning'      => 'bg-rose-50 text-rose-700 border-rose-200',
+                            'event'        => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            default        => 'bg-blue-50 text-blue-700 border-blue-200',
+                        };
+                        $typeLabel = match($notif->type) {
+                            'announcement' => 'Pengumuman',
+                            'warning'      => 'Penting',
+                            'event'        => 'Kegiatan Bank',
+                            default        => 'Informasi',
+                        };
+                    @endphp
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2 hover:border-slate-300 transition-colors">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase border {{ $badgeBg }}">
+                                {{ $typeLabel }}
+                            </span>
+                            <span class="text-[10px] text-slate-400 font-medium">
+                                {{ $notif->created_at ? $notif->created_at->diffForHumans() : 'Baru saja' }}
+                            </span>
+                        </div>
+                        <h4 class="text-xs font-bold text-slate-900 leading-snug">
+                            {{ $notif->title }}
+                        </h4>
+                        <p class="text-[11px] text-slate-600 leading-relaxed whitespace-pre-line">
+                            {{ $notif->message }}
+                        </p>
+                        <div class="pt-1 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-200/40">
+                            <span>Oleh: <strong class="text-slate-600">{{ $notif->sender->name ?? 'Admin Edubank' }}</strong></span>
+                            <span>{{ $notif->created_at ? $notif->created_at->format('d M Y, H:i') : '' }}</span>
+                        </div>
+                    </div>
+                @endforeach
+            @else
+                <div class="py-12 text-center space-y-3">
+                    <div class="w-14 h-14 mx-auto rounded-3xl bg-slate-100 flex items-center justify-center text-slate-400">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                        </svg>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-600">Belum Ada Notifikasi Baru</p>
+                    <p class="text-[11px] text-slate-400 max-w-xs mx-auto">Pengumuman penting dan jadwal operasional loket bank akan ditampilkan di sini.</p>
+                </div>
+            @endif
+        </div>
+
+        <!-- Footer -->
+        <div class="pt-3 border-t border-slate-100 shrink-0">
+            <button type="button" onclick="closeNotificationSheet()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer">
+                Tutup Notifikasi
+            </button>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
 <script>
+    const latestNotifId = {{ isset($broadcastNotifications) && $broadcastNotifications->isNotEmpty() ? $broadcastNotifications->first()->id : 0 }};
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const lastReadId = parseInt(localStorage.getItem('edubank_latest_read_notif_id') || '0', 10);
+        const badge = document.getElementById('notifBadgeDot');
+        if (badge && latestNotifId > 0 && lastReadId >= latestNotifId) {
+            badge.classList.add('hidden');
+        }
+    });
+
+    function openNotificationSheet() {
+        const m = document.getElementById('notificationSheet');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+
+        // Hilangkan titik merah saat notifikasi dibuka
+        const badge = document.getElementById('notifBadgeDot');
+        if (badge) {
+            badge.classList.add('hidden');
+        }
+        if (latestNotifId > 0) {
+            localStorage.setItem('edubank_latest_read_notif_id', latestNotifId.toString());
+        }
+    }
+    function closeNotificationSheet() {
+        const m = document.getElementById('notificationSheet');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+    }
     let isBalanceHidden = false;
     function toggleCardBalance() {
         isBalanceHidden = !isBalanceHidden;

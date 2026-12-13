@@ -44,12 +44,16 @@ class UserController extends Controller
         $validated = $request->validate([
             'name'     => ['required', 'string', 'max:100'],
             'email'    => ['required', 'email', 'max:100', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
+            'password' => [
+                'required', 
+                'string', 
+                \Illuminate\Validation\Rules\Password::min(12)->letters()->mixedCase()->numbers()->symbols()
+            ],
             'role'     => ['required', 'in:admin,teller,saver'],
             'status'   => ['required', 'in:active,inactive'],
         ], [
             'email.unique' => 'Email sudah digunakan oleh pengguna lain.',
-            'password.min' => 'Password minimal 6 karakter.',
+            'password.min' => 'Password minimal 12 karakter dan wajib kombinasi huruf besar, huruf kecil, angka, serta simbol.',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
@@ -69,9 +73,15 @@ class UserController extends Controller
         $validated = $request->validate([
             'name'     => ['required', 'string', 'max:100'],
             'email'    => ['required', 'email', 'max:100', 'unique:users,email,' . $user->id],
-            'password' => ['nullable', 'string', 'min:6'],
+            'password' => [
+                'nullable', 
+                'string', 
+                \Illuminate\Validation\Rules\Password::min(12)->letters()->mixedCase()->numbers()->symbols()
+            ],
             'role'     => ['required', 'in:admin,teller,saver'],
             'status'   => ['required', 'in:active,inactive'],
+        ], [
+            'password.min' => 'Password minimal 12 karakter dan wajib kombinasi huruf besar, huruf kecil, angka, serta simbol.',
         ]);
 
         if (!empty($validated['password'])) {
