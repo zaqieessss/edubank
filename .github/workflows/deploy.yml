@@ -1,64 +1,38 @@
-name: Deploy Laravel to DomaiNesia
+name: Auto Deploy Edubank to VPS
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: deploy-edubank
+  cancel-in-progress: false
+
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
-    name: Build & FTP Deploy
+    timeout-minutes: 10
     steps:
-      - name: ⬇️ Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: 🐘 Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, bcmath, fileinfo, gd, zip, curl
-          coverage: none
-
-      - name: 📦 Install Composer Dependencies
+      - name: Install cloudflared
         run: |
-          composer install --no-dev --prefer-dist --optimize-autoloader --no-progress --no-interaction --ignore-platform-reqs
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /tmp/cloudflared
+          chmod +x /tmp/cloudflared
+          sudo mv /tmp/cloudflared /usr/local/bin/cloudflared
+          cloudflared --version
 
-      - name: 🟢 Setup Node.js & Compile Vite Assets
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: 🔨 Build Frontend Assets
-        run: |
-          npm ci || npm install
-          npm run build
-
-      - name: 🚀 Sync Files via FTP to DomaiNesia
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ secrets.FTP_PORT || 21 }}
-          protocol: ftp
-          server-dir: ${{ secrets.FTP_SERVER_DIR || '/' }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            tests/**
-            .env
-            .env.example
-            *.md
-            phpunit.xml
-
-      - name: ⚡ Trigger Database Migration di Hosting
+      - name: Trigger Restricted Deploy on VPS
         env:
-          DEPLOY_SECRET: ${{ secrets.DEPLOY_SECRET }}
+          SSH_KEY: ${{ secrets.EDUBANK_SSH_KEY }}
         run: |
-          if [ -n "$DEPLOY_SECRET" ]; then
-            curl -sS -k "https://edubank.web.id/api/deploy-migrate-${DEPLOY_SECRET}" || echo "Webhook executed."
-          else
-            echo "DEPLOY_SECRET belum diset di GitHub Secrets, melewati trigger webhook."
-          fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/edubank_deploy
+          chmod 600 ~/.ssh/edubank_deploy
+
+          ssh -i ~/.ssh/edubank_deploy \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=accept-new \
+            -o BatchMode=yes \
+            -o ConnectTimeout=20 \
+            -o ProxyCommand="cloudflared access ssh --hostname %h" \
+            ubuntu@ssh-recraft.skansaba.dev
