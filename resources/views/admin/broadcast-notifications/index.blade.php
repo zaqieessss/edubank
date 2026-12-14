@@ -110,13 +110,14 @@
                                     {{ $notif->sender->name ?? 'Administrator' }}
                                 </td>
                                 <td class="py-3 px-3 text-center whitespace-nowrap">
-                                    <form method="POST" action="{{ route('admin.broadcast-notifications.destroy', $notif->id) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus notifikasi ini?')" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Notifikasi">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                            data-action="{{ route('admin.broadcast-notifications.destroy', $notif->id) }}"
+                                            data-title="{{ $notif->title }}"
+                                            onclick="openDeleteNotifModal(this)"
+                                            class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                                            title="Hapus Notifikasi">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
                                 </td>
                             </tr>
                         @empty
@@ -145,4 +146,73 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Konfirmasi Hapus Notifikasi (Centered Backdrop Blur) -->
+<div id="deleteNotifModal"
+     class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs"
+     onclick="if(event.target === this) closeDeleteNotifModal()">
+
+    <div class="bg-white rounded-[24px] max-w-md w-full p-6 border border-slate-200/80 shadow-2xl space-y-4 relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </div>
+                <h3 class="text-sm font-bold text-slate-800">Hapus Notifikasi Broadcast</h3>
+            </div>
+            <button type="button" onclick="closeDeleteNotifModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors font-bold text-sm cursor-pointer">
+                &times;
+            </button>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+            Apakah Anda yakin ingin menghapus notifikasi <strong class="text-slate-800" id="deleteNotifTitle">ini</strong>? Pesan yang sudah dihapus tidak akan tampil lagi pada daftar pengumuman nasabah.
+        </p>
+
+        <form id="deleteNotifForm" method="POST" action="" class="pt-2">
+            @csrf
+            @method('DELETE')
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeDeleteNotifModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all cursor-pointer">
+                    Batal
+                </button>
+                <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer">
+                    Ya, Hapus Notifikasi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+    function openDeleteNotifModal(btn) {
+        const modal = document.getElementById('deleteNotifModal');
+        const form = document.getElementById('deleteNotifForm');
+        const titleEl = document.getElementById('deleteNotifTitle');
+
+        if (form) form.action = btn.dataset.action || '';
+        if (titleEl) titleEl.textContent = btn.dataset.title ? `"${btn.dataset.title}"` : 'ini';
+
+        if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+    }
+
+    function closeDeleteNotifModal() {
+        const modal = document.getElementById('deleteNotifModal');
+        if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeDeleteNotifModal();
+        }
+    });
+</script>
+@endpush
 @endsection
