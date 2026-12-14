@@ -90,7 +90,6 @@
         }
     </style>
     @stack('styles')
-    @includeIf('partials.rainbow-prank')
 </head>
 <body class="bg-slate-100 min-h-screen text-slate-800 flex justify-center antialiased">
 

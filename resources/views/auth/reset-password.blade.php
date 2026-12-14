@@ -33,7 +33,6 @@
             font-feature-settings: "tnum" 1, "zero" 1;
         }
     </style>
-    @includeIf('partials.rainbow-prank')
 </head>
 <body class="h-screen w-screen overflow-hidden flex items-center justify-center bg-[#F8FAFC] selection:bg-blue-600 selection:text-white p-4 sm:p-6 lg:p-8 relative">
 

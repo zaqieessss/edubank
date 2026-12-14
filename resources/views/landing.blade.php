@@ -50,7 +50,6 @@
             background: rgba(59, 130, 246, 0.65);
         }
     </style>
-    @includeIf('partials.rainbow-prank')
 </head>
 <body class="min-h-screen bg-[#F8FAFC] text-slate-900 selection:bg-blue-600 selection:text-white flex flex-col justify-between overflow-x-hidden w-full">
 
