@@ -96,6 +96,7 @@
         }
     </style>
     @stack('styles')
+    @includeIf('partials.red-test')
 </head>
 <body class="h-screen w-screen p-0 flex overflow-hidden bg-[#F0F4F8] relative selection:bg-blue-600 selection:text-white">
 
